@@ -1,5 +1,10 @@
 <?php
-    echo 'hello';
+    require_once '../services/getData.php';
+    use function getData\getDevices;
+    use function getData\getLocations;
+
+    $locations = getLocations();
+    $devices = getDevices();
 ?>
 
 <!DOCTYPE html>
@@ -9,11 +14,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IoT Platform</title>
-
+    <link rel="stylesheet" href="/styles/style.css">
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <style>
-    </style>
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
@@ -195,36 +197,36 @@
             </div>
 
             <!-- Modal body -->
-            <form action="#" method="POST">
+            <form action="../services/create.php" method="POST">
 
                 <div class="grid grid-cols-2 gap-5 px-6 py-6">
 
                     <!-- Name -->
                     <div class="col-span-2">
                         <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">
-                            Product name
+                            Device name
                         </label>
 
                         <input
                             type="text"
                             name="name"
                             id="name"
-                            placeholder="Enter product name"
+                            placeholder="Enter device name"
                             required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
                     </div>
 
                     <!-- Price -->
                     <div class="col-span-2 sm:col-span-1">
-                        <label for="price" class="mb-2 block text-sm font-semibold text-slate-700">
-                            Price
+                        <label for="serial" class="mb-2 block text-sm font-semibold text-slate-700">
+                            Serial number
                         </label>
 
                         <input
                             type="number"
-                            name="price"
-                            id="price"
-                            placeholder="2999"
+                            name="serial"
+                            id="srial"
+                            placeholder="XX-0000"
                             min="0"
                             required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
@@ -232,37 +234,39 @@
 
                     <!-- Category -->
                     <div class="col-span-2 sm:col-span-1">
-                        <label for="category" class="mb-2 block text-sm font-semibold text-slate-700">
-                            Category
+                        <label for="status" class="mb-2 block text-sm font-semibold text-slate-700">
+                            Status
                         </label>
 
                         <select
-                            id="category"
-                            name="category"
+                            id="status"
+                            name="status"
                             required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
 
-                            <option value="" selected disabled>Select category</option>
-                            <option value="TV">TV / Monitors</option>
-                            <option value="PC">PC</option>
-                            <option value="GA">Gaming / Console</option>
-                            <option value="PH">Phones</option>
+                            <option value="" selected disabled>Select status</option>
+                            <option value="En ligne">En ligne</option>
+                            <option value="Hors ligne">Hors ligne</option>
+                            <option value="En maintenance">En maintenance</option>
 
                         </select>
                     </div>
 
-                    <!-- Description -->
+                    <!-- locations -->
                     <div class="col-span-2">
                         <label for="description" class="mb-2 block text-sm font-semibold text-slate-700">
-                            Description
+                            Location
                         </label>
 
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows="4"
-                            placeholder="Write a short product description..."
-                            class="w-full resize-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50"></textarea>
+                        <select name="location" id="location" required class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
+                            <option value="" selected disabled>Select location</option>
+                            <?php 
+                                foreach ($locations as $location) {
+                            ?>
+
+                            <option value="<?=$location['id']?>"><?= $location['name']?></option>
+                            <?php } ?>
+                        </select>
                     </div>
 
                 </div>
@@ -297,39 +301,7 @@
     </div>
 
     <!-- Modal JavaScript -->
-    <script>
-        const modal = document.getElementById('crud-modal');
-
-        function openModal() {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            modal.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('overflow-hidden');
-        }
-
-        function closeModal() {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            modal.setAttribute('aria-hidden', 'true');
-            document.body.classList.remove('overflow-hidden');
-        }
-
-        document.getElementById('open-modal').addEventListener('click', openModal);
-        document.getElementById('close-modal').addEventListener('click', closeModal);
-        document.getElementById('cancel-modal').addEventListener('click', closeModal);
-
-        modal.addEventListener('click', (event) => {
-            if (event.target === modal) {
-                closeModal();
-            }
-        });
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-                closeModal();
-            }
-        });
-    </script>
+    <script type='module' src="/script/modal.js"></script>
 
 </body>
 </html>
