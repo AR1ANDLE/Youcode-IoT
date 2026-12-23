@@ -2,15 +2,15 @@ const modal = document.getElementById("crud-modal");
 
 const Toast = Swal.mixin({
   toast: true,
-  position: 'top-end',
-  iconColor: 'red',
+  position: "top-end",
+  iconColor: "red",
   customClass: {
-    popup: 'colored-toast',
+    popup: "colored-toast",
   },
   showConfirmButton: false,
   timer: 1500,
   timerProgressBar: true,
-})
+});
 
 function openModal() {
   modal.classList.remove("hidden");
@@ -44,7 +44,6 @@ const form = document.querySelector("form");
 form.addEventListener("submit", (e) => {
   e.preventDefault();
 
-
   const regex = {
     name: /^[\p{L}\p{N}][\p{L}\p{N} _-]{1,49}$/u,
     serial: /^[a-zA-Z0-9_-]{3,50}$/,
@@ -64,13 +63,12 @@ form.addEventListener("submit", (e) => {
       input.classList.add("outline-green-400");
     } else {
       input.classList.add("outline-red-400");
-        ;(async () => {
-
-  await Toast.fire({
-    icon: 'error',
-    title: `Invalid ${key}`,
-  })
-})()
+      (async () => {
+        await Toast.fire({
+          icon: "error",
+          title: `Invalid ${key}`,
+        });
+      })();
       isValid = false;
     }
   }

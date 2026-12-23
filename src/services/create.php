@@ -19,14 +19,14 @@
     session_start();
     
     if (!preg_match('/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,49}$/u', $name)) {
-        $_SESSION['name'] = "Invalid device name";
+        $_SESSION['name'] = "Invalid device name" ?? null;
     }
         
     if (!preg_match('/^[a-zA-Z0-9_-]{3,50}$/', $serial) || in_array($serial, $serials)) {
-        $_SESSION['serial'] = "Invalid serial number";
+        $_SESSION['serial'] = "Invalid serial number" ?? null;
     }
     
-    if(!$_SESSION['serial'] && !$_SESSION['name'])
+    if (!isset($_SESSION['serial']) && !isset($_SESSION['name']))
         {
             $name = mysqli_real_escape_string($con, $_POST['name']);
             $serial = mysqli_real_escape_string($con, $_POST['serial']);
@@ -36,7 +36,7 @@
             $insertQuery = "INSERT INTO Devices (name, serial, status, location) VALUES ('$name', '$serial', '$status', '$location')";
             mysqli_query($con, $insertQuery);
         }
-    
+    $_SESSION['success'] = true;
     header("Location: /pages/devices.php");
     exit();
 
