@@ -332,6 +332,7 @@ $locations = is_array($locations) ? $locations : [];
     <!-- Modal JavaScript -->
     <script type="module" src="/script/modal.js"></script>
     <script type="module" src="/script/modify.js"></script>
+    <script type="module" src="/script/delete.js"></script>
 
 </body>
 
