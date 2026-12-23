@@ -39,7 +39,7 @@ foreach($devices as $device_status) {
                 <ul class="flex items-center gap-2">
                     <li>
                         <a href="/index.php"
-                           class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
+                           class="rounded-lg bg-blue-600/15 px-4 py-2 text-sm font-medium text-blue-400">
                             Overview
                         </a>
                     </li>
@@ -47,13 +47,13 @@ foreach($devices as $device_status) {
                     <li>
                         <a href=""
                            class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                            Dashboard
+                           Dashboard
                         </a>
                     </li>
-
+                    
                     <li>
                         <a href="/pages/devices.php"
-                           class="rounded-lg bg-blue-600/15 px-4 py-2 text-sm font-medium text-blue-400">
+                        class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
                             Manage Devices
                         </a>
                     </li>
