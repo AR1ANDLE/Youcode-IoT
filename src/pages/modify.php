@@ -6,11 +6,6 @@ require_once __DIR__ . '/../services/getData.php';
 $deviceInfo = getDevice(htmlspecialchars($_GET['id']));
 $locations = getLocations();
 
-
-if (isset($_POST['submit'])){
-
-}
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,60 +14,41 @@ if (isset($_POST['submit'])){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IoT Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles/tailwind.css">
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
-    <header class="bg-slate-950 border-b border-slate-800">
-        <nav class="max-w-7xl mx-auto px-6">
-            <div class="flex h-16 items-center justify-between">
+<body class="dashboard-layout">
+    <header class="dashboard-header">
+        <a href="/index.php" class="dashboard-brand" aria-label="IoT Platform home">
+            <span class="dashboard-brand-mark">IoT</span>
+            <span class="dashboard-brand-name">Monitor<span>ly</span></span>
+        </a>
 
-                <a href="/index.php" class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white font-bold">
-                        IoT
-                    </div>
-
-                    <span class="text-lg font-semibold tracking-tight text-white">
-                        Monitoring Platform
-                    </span>
-                </a>
-
-                <ul class="flex items-center gap-2">
-                    <li>
-                        <a href="/index.php"
-                            class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                            Overview
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href=""
-                            class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                            Dashboard
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="/pages/devices.php"
-                            class="rounded-lg bg-blue-600/15 px-4 py-2 text-sm font-medium text-blue-400">
-                            Manage Devices
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="hidden sm:flex items-center gap-3">
-                    <div class="h-2 w-2 rounded-full bg-emerald-400"></div>
-                    <span class="text-sm text-slate-400">System operational</span>
-                </div>
-
-            </div>
+        <nav class="dashboard-nav" aria-label="Main navigation">
+            <a href="/index.php" class="dashboard-nav-link">
+                <span class="dashboard-nav-icon" aria-hidden="true">⌂</span>
+                <span>Overview</span>
+            </a>
+            <a href="" class="dashboard-nav-link">
+                <span class="dashboard-nav-icon" aria-hidden="true">▦</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/pages/devices.php" class="dashboard-nav-link is-active" aria-current="page">
+                <span class="dashboard-nav-icon" aria-hidden="true">◈</span>
+                <span>Manage devices</span>
+            </a>
         </nav>
+
+        <div class="dashboard-sidebar-status">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <span>System operational</span>
+        </div>
     </header>
 
-    <main class="flex items-center justify-center h-[90vh]">
+    <main class="dashboard-main edit-main">
         <!-- Modal -->
         <div
-            class="modal-animation w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            class="edit-card modal-animation w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
 
             <!-- Modal header -->
             <div class="flex items-center justify-between border-b border-slate-100 px-6 py-5">

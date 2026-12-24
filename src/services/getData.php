@@ -1,13 +1,18 @@
 <?php
 namespace getData;
-function getDevices()
-{
-    $con = mysqli_connect('database', 'iot_user', 'iot_password', 'iot_platform');
 
+function connectDatabase() {
+    $con = mysqli_connect('database', 'iot_user', 'iot_password', 'iot_platform');
     if (mysqli_connect_errno()) {
         echo "Failed to connect to MySQL: " . mysqli_connect_error();
         exit();
     }
+
+    return $con;
+}
+function getDevices()
+{
+    $con = connectDatabase();
 
     $devices_query = "SELECT d.id, d.name, d.serial, d.status, l.name AS location_name FROM Devices AS d INNER JOIN Locations AS l ON d.location = l.id ORDER BY d.name";
 
@@ -19,12 +24,7 @@ function getDevices()
 
 function getDevice($device_id)
 {
-    $con = mysqli_connect('database', 'iot_user', 'iot_password', 'iot_platform');
-
-    if (mysqli_connect_errno()) {
-        echo "Failed to connect to MySQL: " . mysqli_connect_error();
-        exit();
-    }
+    $con = connectDatabase();
 
     $device_query = "SELECT d.id, d.name, d.serial, d.status, l.name AS location_name FROM Devices AS d INNER JOIN Locations AS l ON d.location = l.id WHERE d.id = $device_id";
     $device_stmt = mysqli_query($con, $device_query);
@@ -36,12 +36,7 @@ function getDevice($device_id)
 
 function getLocations()
 {
-    $con = mysqli_connect('database', 'iot_user', 'iot_password', 'iot_platform');
-
-    if (mysqli_connect_errno()) {
-        echo "Failed to connect to MySQL: " . mysqli_connect_error();
-        exit();
-    }
+    $con = connectDatabase();
 
     $locations_query = "SELECT id, name FROM Locations GROUP BY name, id ORDER BY name";
     $locations_response = mysqli_query($con, $locations_query);

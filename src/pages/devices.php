@@ -1,14 +1,20 @@
 <?php
+
+require_once __DIR__ . '/../services/getData.php';
+require_once __DIR__ .'/../services/search.php';
+
 use function getData\getDevices;
 use function getData\getLocations;
+use function search\searchDevices;
 
 session_start();
 
-require_once __DIR__ . '/../services/getData.php';
 
+// Retrieve data
 $locations = getLocations();
 $devices = getDevices();
 
+// Session alerts
 $nameError = $_SESSION['name'] ?? null;
 $serialError = $_SESSION['serial'] ?? null;
 $databaseError = $_SESSION['database_error'] ?? null;
@@ -39,10 +45,18 @@ if (!empty($errors)) {
     $alert = null;
 }
 
+// Ensure arrays
 $devices = is_array($devices) ? $devices : [];
 $locations = is_array($locations) ? $locations : [];
 
+// Search and filter
+if (isset($_GET['name'])) {
+    $devices = searchDevices();
+}
+
+
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -50,65 +64,46 @@ $locations = is_array($locations) ? $locations : [];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IoT Platform</title>
-    <link rel="stylesheet" href="/styles/style.css">
-    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="/styles/tailwind.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body class="dashboard-layout">
 
     <!-- Navigation -->
-    <header class="bg-slate-950 border-b border-slate-800">
-        <nav class="max-w-7xl mx-auto px-6">
-            <div class="flex h-16 items-center justify-between">
+    <header class="dashboard-header">
+        <a href="/index.php" class="dashboard-brand" aria-label="IoT Platform home">
+            <span class="dashboard-brand-mark">IoT</span>
+            <span class="dashboard-brand-name">Monitor<span>ly</span></span>
+        </a>
 
-                <a href="/index.php" class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white font-bold">
-                        IoT
-                    </div>
-
-                    <span class="text-lg font-semibold tracking-tight text-white">
-                        Monitoring Platform
-                    </span>
-                </a>
-
-                <ul class="flex items-center gap-2">
-                    <li>
-                        <a href="/index.php"
-                            class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                            Overview
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href=""
-                            class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                            Dashboard
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="/pages/devices.php"
-                            class="rounded-lg bg-blue-600/15 px-4 py-2 text-sm font-medium text-blue-400">
-                            Manage Devices
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="hidden sm:flex items-center gap-3">
-                    <div class="h-2 w-2 rounded-full bg-emerald-400"></div>
-                    <span class="text-sm text-slate-400">System operational</span>
-                </div>
-
-            </div>
+        <nav class="dashboard-nav" aria-label="Main navigation">
+            <a href="/index.php" class="dashboard-nav-link">
+                <span class="dashboard-nav-icon" aria-hidden="true">⌂</span>
+                <span>Overview</span>
+            </a>
+            <a href="" class="dashboard-nav-link">
+                <span class="dashboard-nav-icon" aria-hidden="true">▦</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/pages/devices.php" class="dashboard-nav-link is-active" aria-current="page">
+                <span class="dashboard-nav-icon" aria-hidden="true">◈</span>
+                <span>Manage devices</span>
+            </a>
         </nav>
+
+        <div class="dashboard-sidebar-status">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <span>System operational</span>
+        </div>
     </header>
 
     <!-- Main content -->
-    <main class="max-w-7xl mx-auto px-6 py-12">
+    <main class="dashboard-main devices-main">
 
         <!-- Page heading -->
-        <section class="mb-10">
+        <section class="page-intro mb-10">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 
                 <div>
@@ -126,7 +121,7 @@ $locations = is_array($locations) ? $locations : [];
                 </div>
 
                 <button id="open-modal" type="button"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
+                    class="w-xl flex gap-1 items-center h-16 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700">
 
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7H5" />
@@ -139,10 +134,10 @@ $locations = is_array($locations) ? $locations : [];
         </section>
 
         <!-- Device inventory -->
-        <section id="deviceSection" class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <section id="deviceSection" class="dashboard-devices-panel inventory-panel">
 
-            <div
-                class="flex flex-col gap-3 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="dashboard-panel-heading inventory-toolbar">
+
                 <div>
                     <h2 class="font-semibold text-slate-900">Device inventory</h2>
                     <p class="mt-1 text-sm text-slate-500">
@@ -150,58 +145,92 @@ $locations = is_array($locations) ? $locations : [];
                     </p>
                 </div>
 
-                <div class="relative">
-                    <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="7" stroke-width="2" />
-                        <path stroke-linecap="round" stroke-width="2" d="m16 16 4 4" />
-                    </svg>
+                <!-- Search form -->
+                <form id="searchForm" action="/pages/devices.php" method="GET"
+                    class="inventory-search-form flex flex-col gap-2 sm:flex-row">
 
-                    <input type="search" placeholder="Search devices..."
-                        class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 sm:w-64">
-                </div>
+                    <input
+                        type="search"
+                        name="name"
+                        placeholder="Search devices..."
+                        required
+                        class="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 sm:w-52">
+
+                    <select name="filter"
+                        class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
+                        <option value="En ligne">En ligne</option>
+                        <option value="Hors ligne">Hors ligne</option>
+                        <option value="En maintenance">En maintenance</option>
+                    </select>
+
+                    <button type="submit"
+                        class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+                        Search
+                    </button>
+
+                </form>
+
             </div>
 
+            <!-- Device cards -->
             <?php if (count($devices) > 0) { ?>
-                <div class="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
+
+                <div class="dashboard-device-grid device-inventory-grid">
+
                     <?php foreach ($devices as $device) {
                         $online = ($device['status'] ?? '') === 'En ligne';
                     ?>
-                        <article id="<?= $device['id'] ?>" class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
-                            <div class="flex items-start justify-between gap-3">
-                                <h3 class="text-lg font-semibold text-slate-900">
-                                    <?= htmlspecialchars($device['name'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                                </h3>
-                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium
-                                    <?= $online ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' ?>">
-                                    <span class="h-1.5 w-1.5 rounded-full <?= $online ? 'bg-emerald-500' : 'bg-rose-500' ?>"></span>
+
+                        <article id="<?= htmlspecialchars((string) $device['id'], ENT_QUOTES, 'UTF-8') ?>"
+                            class="dashboard-device-card rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
+                            <div class="dashboard-device-card-top">
+                                <span class="dashboard-device-icon" aria-hidden="true">◉</span>
+                                <span class="dashboard-device-status <?= $online ? 'is-online' : 'is-offline' ?>">
+                                    <span class="status-dot"></span>
                                     <?= htmlspecialchars($device['status'] ?? '', ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </div>
 
-                            <p class="mt-3 text-sm text-slate-500">
-                                Serial:
-                                <span class="font-mono text-slate-700">
-                                    <?= htmlspecialchars($device['serial'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-                            </p>
+                            <div class="dashboard-device-name">
+                                <h3><?= htmlspecialchars($device['name'] ?? '', ENT_QUOTES, 'UTF-8') ?></h3>
+                                <span>IoT device</span>
+                            </div>
 
-                            <p class="mt-3 text-sm text-slate-500">
-                                Location:
-                                <span class="font-mono text-slate-700">
-                                    <?= htmlspecialchars($device['location_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-                            </p>
-                            <div class="flex w-full my-2 items-center gap-2">
-                                <button type="button" data-id="modify" class="w-full px-1 py-1 my-1 bg-blue-600 rounded-lg text-white">Modify Device</button>
-                                <button type="button" data-id="delete"class=" w-full px-1 py-1 my-1 bg-red-600 rounded-lg text-white">Delete Device</button>
+                            <div class="dashboard-device-details">
+                                <p>
+                                    <span>Serial number</span>
+                                    <strong><?= htmlspecialchars($device['serial'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong>
+                                </p>
+                                <p>
+                                    <span>Location</span>
+                                    <strong><?= htmlspecialchars($device['location_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong>
+                                </p>
+                            </div>
+
+                            <div class="device-card-actions flex w-full items-center gap-2">
+                                <button type="button" data-id="modify"
+                                    class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700">
+                                    Modify Device
+                                </button>
+                                <button type="button" data-id="delete"
+                                    class="w-full rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100">
+                                    Delete Device
+                                </button>
                             </div>
                         </article>
+
                     <?php } ?>
+
                 </div>
+
             <?php } else { ?>
-                <p class="px-6 py-8 text-sm text-slate-500">There is no device in the database.</p>
+
+                <p class="px-6 py-8 text-sm text-slate-500">
+                    No devices found.
+                </p>
+
             <?php } ?>
+
         </section>
 
     </main>
@@ -210,7 +239,6 @@ $locations = is_array($locations) ? $locations : [];
     <div id="crud-modal"
         class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
 
-        <!-- Modal -->
         <div class="modal-animation w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
 
             <!-- Modal header -->
@@ -228,11 +256,14 @@ $locations = is_array($locations) ? $locations : [];
 
                 <button id="close-modal" type="button"
                     class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="m6 18 12-12M6 6l12 12" />
                     </svg>
+
                 </button>
+
             </div>
 
             <!-- Modal body -->
@@ -242,61 +273,75 @@ $locations = is_array($locations) ? $locations : [];
 
                     <!-- Device name -->
                     <div class="col-span-2">
+
                         <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">
                             Device name
                         </label>
 
                         <input type="text" name="name" id="name" placeholder="Enter device name" required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
+
                     </div>
 
                     <!-- Serial number -->
                     <div class="col-span-2 sm:col-span-1">
+
                         <label for="serial" class="mb-2 block text-sm font-semibold text-slate-700">
                             Serial number
                         </label>
 
                         <input type="text" name="serial" id="serial" placeholder="XX-0000" required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
+
                     </div>
 
                     <!-- Status -->
                     <div class="col-span-2 sm:col-span-1">
+
                         <label for="status" class="mb-2 block text-sm font-semibold text-slate-700">
                             Status
                         </label>
 
                         <select id="status" name="status" required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
+
                             <option value="" selected disabled>Select status</option>
                             <option value="En ligne">En ligne</option>
                             <option value="Hors ligne">Hors ligne</option>
                             <option value="En maintenance">En maintenance</option>
+
                         </select>
+
                     </div>
 
                     <!-- Location -->
                     <div class="col-span-2">
+
                         <label for="location" class="mb-2 block text-sm font-semibold text-slate-700">
                             Location
                         </label>
 
                         <select name="location" id="location" required
                             class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-50">
+
                             <option value="" selected disabled>Select location</option>
+
                             <?php foreach ($locations as $location) { ?>
+
                                 <option value="<?= htmlspecialchars((string) ($location['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                                     <?= htmlspecialchars($location['name'] ?? '', ENT_QUOTES, 'UTF-8') ?>
                                 </option>
+
                             <?php } ?>
+
                         </select>
+
                     </div>
 
                 </div>
 
                 <!-- Modal footer -->
-                <div
-                    class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-5 sm:flex-row sm:justify-end">
+                <div class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-5 sm:flex-row sm:justify-end">
 
                     <button id="cancel-modal" type="button"
                         class="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">
@@ -305,10 +350,13 @@ $locations = is_array($locations) ? $locations : [];
 
                     <button type="submit"
                         class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
+
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7H5" />
                         </svg>
+
                         Create device
+
                     </button>
 
                 </div>
@@ -318,7 +366,9 @@ $locations = is_array($locations) ? $locations : [];
         </div>
     </div>
 
+    <!-- Session alerts -->
     <?php if ($alert !== null) { ?>
+
         <script>
             Swal.fire({
                 title: <?= json_encode($alert['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
@@ -327,12 +377,14 @@ $locations = is_array($locations) ? $locations : [];
                 confirmButtonText: 'Confirm'
             });
         </script>
+
     <?php } ?>
 
-    <!-- Modal JavaScript -->
+    <!-- JavaScript -->
     <script type="module" src="/script/modal.js"></script>
     <script type="module" src="/script/modify.js"></script>
     <script type="module" src="/script/delete.js"></script>
+    <script type="module" src="/script/search.js"></script>
 
 </body>
 

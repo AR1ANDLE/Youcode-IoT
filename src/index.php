@@ -1,123 +1,165 @@
 <?php
 
 require_once 'services/getData.php';
+require_once 'services/search.php';
 use function getData\getDevices;
+use function search\searchDevices;
 
 $devices = getDevices();
 $active_devices = 0;
 $offline_devices = 0;
 
-foreach($devices as $device_status) {
-    if($device_status['status'] === 'En ligne') $active_devices++;
-    if($device_status['status'] === 'Hors ligne') $offline_devices++;
+foreach ($devices as $device_status) {
+    if ($device_status['status'] === 'En ligne')
+        $active_devices++;
+    if ($device_status['status'] === 'Hors ligne')
+        $offline_devices++;
+}
+
+// Search and filter
+if (isset($_GET['name'])) {
+    $devices = searchDevices();
 }
 
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IoT Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Overview | IoT Platform</title>
+    <link rel="stylesheet" href="/styles/tailwind.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
-        <header class="bg-slate-950 border-b border-slate-800">
-        <nav class="max-w-7xl mx-auto px-6">
-            <div class="flex h-16 items-center justify-between">
+<body class="dashboard-layout">
+        <header class="dashboard-header">
+            <a href="/index.php" class="dashboard-brand" aria-label="IoT Platform home">
+                <span class="dashboard-brand-mark">IoT</span>
+                <span class="dashboard-brand-name">Monitor<span>ly</span></span>
+            </a>
 
-                <a href="/index.php" class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white font-bold">
-                        IoT
-                    </div>
-
-                    <span class="text-lg font-semibold tracking-tight text-white">
-                        Monitoring Platform
-                    </span>
+            <nav class="dashboard-nav" aria-label="Main navigation">
+                <a href="/index.php" class="dashboard-nav-link is-active" aria-current="page">
+                    <span class="dashboard-nav-icon" aria-hidden="true">⌂</span>
+                    <span>Overview</span>
                 </a>
+                <a href="" class="dashboard-nav-link">
+                    <span class="dashboard-nav-icon" aria-hidden="true">▦</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/pages/devices.php" class="dashboard-nav-link">
+                    <span class="dashboard-nav-icon" aria-hidden="true">◈</span>
+                    <span>Manage devices</span>
+                </a>
+            </nav>
 
-                <ul class="flex items-center gap-2">
-                    <li>
-                        <a href="/index.php"
-                           class="rounded-lg bg-blue-600/15 px-4 py-2 text-sm font-medium text-blue-400">
-                            Overview
-                        </a>
-                    </li>
+            <div class="dashboard-sidebar-status">
+                <span class="status-pulse" aria-hidden="true"></span>
+                <span>System operational</span>
+            </div>
+        </header>
 
-                    <li>
-                        <a href=""
-                           class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                           Dashboard
-                        </a>
-                    </li>
-                    
-                    <li>
-                        <a href="/pages/devices.php"
-                        class="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-                            Manage Devices
-                        </a>
-                    </li>
-                </ul>
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-eyebrow">IoT workspace</p>
+                    <h1 class="dashboard-heading">Overview</h1>
+                </div>
+                <form id="searchForm" action="/index.php" class="dashboard-search">
+                    <label class="sr-only" for="device-search">Search devices by name</label>
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+                    <input id="device-search" type="search" name="name" placeholder="Search devices..." required>
+                    <label class="sr-only" for="device-filter">Filter by status</label>
+                    <select id="device-filter" name="filter">
+                        <option value="">All devices</option>
+                        <option value="En ligne">En ligne</option>
+                        <option value="Hors ligne">Hors ligne</option>
+                        <option value="En maintenance">En maintenance</option>
+                    </select>
+                    <button type="submit">Search</button>
+                </form>
+            </header>
 
-                <div class="hidden sm:flex items-center gap-3">
-                    <div class="h-2 w-2 rounded-full bg-emerald-400"></div>
-                    <span class="text-sm text-slate-400">System operational</span>
+            <section class="dashboard-welcome">
+                <div>
+                    <h2>Good morning, welcome back</h2>
+                    <p>Here’s the latest status of your connected devices.</p>
+                </div>
+                <a class="dashboard-manage-link" href="/pages/devices.php">
+                    <span aria-hidden="true">＋</span> Manage devices
+                </a>
+            </section>
+
+            <section class="dashboard-stats" aria-label="Device summary">
+                <article class="dashboard-stat-card">
+                    <div class="dashboard-stat-top">
+                        <span class="dashboard-stat-icon total-icon" aria-hidden="true">◈</span>
+                        <span class="dashboard-stat-label">Total devices</span>
+                    </div>
+                    <p class="dashboard-stat-value"><?= count($devices) ?></p>
+                    <p class="dashboard-stat-note">Registered in your workspace</p>
+                </article>
+                <article class="dashboard-stat-card">
+                    <div class="dashboard-stat-top">
+                        <span class="dashboard-stat-icon online-icon" aria-hidden="true">↗</span>
+                        <span class="dashboard-stat-label">Active devices</span>
+                    </div>
+                    <p class="dashboard-stat-value"><?= $active_devices ?></p>
+                    <p class="dashboard-stat-note"><span class="stat-indicator online-indicator"></span>Currently online</p>
+                </article>
+                <article class="dashboard-stat-card">
+                    <div class="dashboard-stat-top">
+                        <span class="dashboard-stat-icon offline-icon" aria-hidden="true">⌁</span>
+                        <span class="dashboard-stat-label">Offline devices</span>
+                    </div>
+                    <p class="dashboard-stat-value"><?= $offline_devices ?></p>
+                    <p class="dashboard-stat-note"><span class="stat-indicator offline-indicator"></span>Need attention</p>
+                </article>
+            </section>
+
+            <section class="dashboard-devices-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Devices</h2>
+                        <p>Your connected device inventory</p>
+                    </div>
+                    <a href="/pages/devices.php" class="dashboard-view-link">View all <span aria-hidden="true">→</span></a>
                 </div>
 
-            </div>
-        </nav>
-    </header>
+            <?php if (count($devices) > 0) { ?>
+                <div class="dashboard-device-grid">
+                    <?php foreach ($devices as $device) {
+                        $online = $device['status'] === 'En ligne';
+                        ?>
+                        <article class="dashboard-device-card">
+                            <div class="dashboard-device-card-top">
+                                <span class="dashboard-device-icon" aria-hidden="true">◉</span>
+                                <span class="dashboard-device-status <?= $online ? 'is-online' : 'is-offline' ?>">
+                                    <span class="status-dot"></span>
+                                    <?= $device['status'] ?>
+                                </span>
+                            </div>
+                            <div class="dashboard-device-name">
+                                <h3>
+                                    <?= $device['name'] ?>
+                                </h3>
+                                <span>IoT device</span>
+                            </div>
+                            <div class="dashboard-device-details">
+                                <p><span>Serial number</span><strong><?= $device['serial'] ?></strong></p>
+                                <p><span>Location</span><strong><?= $device['location_name'] ?></strong></p>
+                            </div>
+                        </article>
+                    <?php } ?>
+                </div>
+            <? } else { ?>
+                <p class="dashboard-empty-state">There are no devices in the database.</p>
+            <? } ?>
+            </section>
+        </main>
 
-    <main class="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
-
-        <!-- Stats -->
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <article class="rounded-xl border-l-4 border-indigo-500 bg-white p-6 shadow-sm">
-                <h2 class="text-sm font-medium uppercase tracking-wide text-slate-500">Total Devices</h2>
-                <p class="mt-2 text-4xl font-bold text-slate-900"><?= count($devices) ?></p>
-            </article>
-            <article class="rounded-xl border-l-4 border-emerald-500 bg-white p-6 shadow-sm">
-                <h2 class="text-sm font-medium uppercase tracking-wide text-slate-500">Active Devices</h2>
-                <p class="mt-2 text-4xl font-bold text-emerald-600"><?= $active_devices ?></p>
-            </article>
-            <article class="rounded-xl border-l-4 border-rose-500 bg-white p-6 shadow-sm">
-                <h2 class="text-sm font-medium uppercase tracking-wide text-slate-500">Offline Devices</h2>
-                <p class="mt-2 text-4xl font-bold text-rose-600"><?= $offline_devices ?></p>
-            </article>
-        </section>
-
-        <!-- Device list -->
-        <section>
-            <?php if(count($devices) > 0) { ?>
-            <h2 class="mb-4 text-2xl font-semibold text-slate-900">Device Lists</h2>
-
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <?php foreach ($devices as $device) {
-                    $online = $device['status'] === 'En ligne';
-                ?>
-                <article class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
-                    <div class="flex items-start justify-between gap-3">
-                        <h3 class="text-lg font-semibold text-slate-900">
-                            <?= $device['name'] ?>
-                        </h3>
-                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium
-                            <?= $online ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' ?>">
-                            <span class="h-1.5 w-1.5 rounded-full <?= $online ? 'bg-emerald-500' : 'bg-rose-500' ?>"></span>
-                            <?= $device['status'] ?>
-                        </span>
-                    </div>
-                    <p class="mt-3 text-sm text-slate-500">
-                        Serial: <span class="font-mono text-slate-700"><?= $device['serial'] ?></span>
-                    </p>
-                    <p class="mt-3 text-sm text-slate-500" >Location: <span class="font-mono text-slate-700"><?= $device['location_name']?></span></p>
-                </article>
-                <?php } ?>
-            </div>
-            <?} else {?>
-                <h2>There is no device in the database.</h2>
-            <?}?>
-        </section>
-
-    </main>
+    <script type="module" src="/script/search.js"></script>
 </body>
+
 </html>
