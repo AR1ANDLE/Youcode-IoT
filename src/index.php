@@ -44,7 +44,7 @@ if (isset($_GET['name'])) {
                     <span class="dashboard-nav-icon" aria-hidden="true">⌂</span>
                     <span>Overview</span>
                 </a>
-                <a href="" class="dashboard-nav-link">
+                <a href="/pages/dashboard.php" class="dashboard-nav-link">
                     <span class="dashboard-nav-icon" aria-hidden="true">▦</span>
                     <span>Dashboard</span>
                 </a>

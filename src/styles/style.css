@@ -1029,3 +1029,283 @@ textarea {
         grid-column: span 1 / span 1;
     }
 }
+
+.live-dashboard-page {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.live-dashboard-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 6px 0 28px;
+}
+
+.live-dashboard-eyebrow {
+    margin: 0 0 7px;
+    color: #d76643;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.live-dashboard-heading h1 {
+    margin: 0;
+    color: #242522;
+    font-size: clamp(28px, 3.4vw, 38px);
+    font-weight: 700;
+    letter-spacing: -1.2px;
+}
+
+.live-dashboard-heading div > p:last-child {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.live-temperature-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.live-temperature-card,
+.live-current-reading-card,
+.live-dashboard-selection-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 22px;
+    border: 1px solid #e8e8e5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(32, 34, 30, 0.045);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.live-temperature-card:hover,
+.live-current-reading-card:hover,
+.live-dashboard-selection-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(32, 34, 30, 0.09);
+}
+
+.live-temperature-card {
+    min-height: 232px;
+}
+
+.live-temperature-card-average,
+.live-current-reading-card {
+    color: #fff;
+    border-color: #e96843;
+    background: linear-gradient(140deg, #f17b51 0%, #e95f3b 100%);
+    box-shadow: 0 12px 28px rgba(233, 104, 67, 0.18);
+}
+
+.live-temperature-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.live-temperature-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 12px;
+    background: #fff3ee;
+    color: #dc6947;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.live-temperature-card-average .live-temperature-icon,
+.live-current-reading-card .live-temperature-icon {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+}
+
+.live-temperature-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.live-temperature-card-average .live-temperature-label,
+.live-current-reading-card .live-temperature-label {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.live-temperature-card h2,
+.live-current-reading-card h2 {
+    margin: 22px 0 0;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.live-temperature-card-average h2,
+.live-current-reading-card h2 {
+    color: #fff;
+}
+
+.live-temperature-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 8px;
+    color: #1e293b;
+    font-size: clamp(38px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1.1;
+}
+
+.live-temperature-unit {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.live-temperature-card-average .live-temperature-value,
+.live-current-reading-card .live-temperature-value {
+    color: #fff;
+}
+
+.live-temperature-note {
+    margin: auto 0 0;
+    padding-top: 17px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.live-temperature-card-average .live-temperature-note,
+.live-current-reading-card .live-temperature-note {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.live-dashboard-panels {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.5fr);
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.live-current-reading-card {
+    min-height: 260px;
+}
+
+.live-current-reading-card .live-temperature-value {
+    margin-top: 28px;
+    font-size: clamp(42px, 5vw, 58px);
+}
+
+.live-dashboard-selection-card {
+    min-height: 260px;
+    background: #fff;
+}
+
+.live-dashboard-selection-heading h2 {
+    margin: 0;
+    color: #242522;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.live-dashboard-selection-heading p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.live-dashboard-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.live-dashboard-selection-group h3 {
+    margin: 0 0 10px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.live-dashboard-option-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.live-dashboard-option-list li {
+    padding: 10px 12px;
+    border: 1px solid #e8e8e5;
+    border-radius: 10px;
+    background: #fafaf9;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 550;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.live-dashboard-option-list li:hover {
+    border-color: #e96843;
+    background: #fff7f3;
+}
+
+@media (max-width: 900px) {
+    .live-temperature-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .live-temperature-card-average {
+        grid-column: span 2;
+    }
+
+    .live-dashboard-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .live-dashboard-page {
+        padding-top: 24px;
+    }
+
+    .live-dashboard-heading {
+        margin-bottom: 20px;
+    }
+
+    .live-dashboard-heading div > p:last-child {
+        font-size: 14px;
+    }
+
+    .live-temperature-summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .live-temperature-card-average {
+        grid-column: auto;
+    }
+
+    .live-temperature-card,
+    .live-current-reading-card,
+    .live-dashboard-selection-card {
+        min-height: 205px;
+        padding: 19px;
+    }
+
+    .live-dashboard-selection-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+}

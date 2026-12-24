@@ -1,7 +1,8 @@
 <?php
 namespace getData;
 
-function connectDatabase() {
+function connectDatabase()
+{
     $con = mysqli_connect('database', 'iot_user', 'iot_password', 'iot_platform');
     if (mysqli_connect_errno()) {
         echo "Failed to connect to MySQL: " . mysqli_connect_error();
@@ -43,6 +44,34 @@ function getLocations()
     $locations = mysqli_fetch_all($locations_response, MYSQLI_ASSOC);
 
     return $locations;
+}
+
+function getTemperature()
+{
+    $con = connectDatabase();
+
+    $avg_temp_query = "SELECT
+        ROUND(AVG(m.value), 1) AS average_temperature
+    FROM Measures AS m INNER JOIN Sensors AS s ON m.sensor = s.id
+    where s.type = 'Temperature'";
+    $avg_temp_stmt = mysqli_query($con, $avg_temp_query);
+    $avg_temp_result = mysqli_fetch_assoc($avg_temp_stmt);
+
+    $lowest_temp_query = "SELECT
+        ROUND(MIN(m.value), 1) AS lowest_temperature
+    FROM Measures AS m INNER JOIN Sensors AS s ON m.sensor = s.id
+    WHERE s.type = 'Temperature'"; 
+    $lowest_temp_stmt = mysqli_query($con, $lowest_temp_query);
+    $lowest_temp_result = mysqli_fetch_assoc($lowest_temp_stmt);
+
+    $highest_temp_query = "SELECT
+        ROUND(MAX(m.value), 1) AS highest_temperature
+    FROM Measures AS m INNER JOIN Sensors AS s ON m.sensor = s.id
+    WHERE s.type = 'Temperature'";
+    $highest_temp_stmt = mysqli_query($con, $highest_temp_query);
+    $highest_temp_result = mysqli_fetch_assoc($highest_temp_stmt);
+
+    return [$avg_temp_result["average_temperature"], $lowest_temp_result["lowest_temperature"], $highest_temp_result["highest_temperature"]];
 }
 
 ?>
