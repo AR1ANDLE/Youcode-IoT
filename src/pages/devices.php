@@ -1,4 +1,9 @@
 <?php
+require_once __DIR__ . "/../services/login.php";
+
+use function App\Login\requireLogin;
+
+requireLogin();
 
 require_once __DIR__ . '/../services/getData.php';
 require_once __DIR__ .'/../services/search.php';
@@ -62,9 +67,10 @@ if (isset($_GET['name'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IoT Platform</title>
+    <title>Manage Devices | YouIoT</title>
 
     <link rel="stylesheet" href="/styles/tailwind.css">
+    <link rel="icon" href="/assets/youiot_favicon.ico" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
@@ -72,13 +78,12 @@ if (isset($_GET['name'])) {
 
     <!-- Navigation -->
     <header class="dashboard-header">
-        <a href="/index.php" class="dashboard-brand" aria-label="IoT Platform home">
-            <span class="dashboard-brand-mark">IoT</span>
-            <span class="dashboard-brand-name">Monitor<span>ly</span></span>
+        <a href="/pages/home.php" class="dashboard-brand" aria-label="YouIoT home">
+            <img src="/assets/logo.png" alt="YouIoT" class="brand-logo">
         </a>
 
         <nav class="dashboard-nav" aria-label="Main navigation">
-            <a href="/index.php" class="dashboard-nav-link">
+            <a href="/pages/home.php" class="dashboard-nav-link">
                 <span class="dashboard-nav-icon" aria-hidden="true">⌂</span>
                 <span>Overview</span>
             </a>

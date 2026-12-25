@@ -1,4 +1,9 @@
 <?php
+require_once __DIR__ . "/../services/login.php";
+
+use function App\Login\requireLogin;
+
+requireLogin();
 
 use function getData\getDevice;
 use function getData\getLocations;
@@ -13,23 +18,23 @@ $locations = getLocations();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IoT Platform</title>
+    <title>Modify Device | YouIoT</title>
     <link rel="stylesheet" href="/styles/tailwind.css">
+    <link rel="icon" href="/assets/youiot_favicon.ico" type="image/x-icon">
 </head>
 
 <body class="dashboard-layout">
     <header class="dashboard-header">
-        <a href="/index.php" class="dashboard-brand" aria-label="IoT Platform home">
-            <span class="dashboard-brand-mark">IoT</span>
-            <span class="dashboard-brand-name">Monitor<span>ly</span></span>
+        <a href="/pages/home.php" class="dashboard-brand" aria-label="YouIoT home">
+            <img src="/assets/logo.png" alt="YouIoT" class="brand-logo">
         </a>
 
         <nav class="dashboard-nav" aria-label="Main navigation">
-            <a href="/index.php" class="dashboard-nav-link">
+            <a href="/pages/home.php" class="dashboard-nav-link">
                 <span class="dashboard-nav-icon" aria-hidden="true">⌂</span>
                 <span>Overview</span>
             </a>
-            <a href="" class="dashboard-nav-link">
+            <a href="/pages/dashboard.php" class="dashboard-nav-link">
                 <span class="dashboard-nav-icon" aria-hidden="true">▦</span>
                 <span>Dashboard</span>
             </a>

@@ -1,9 +1,8 @@
 FROM php:8.3-fpm-alpine
 
-# Install mysqli extension
-RUN docker-php-ext-install mysqli
+RUN apk add --no-cache postgresql-dev \
+    && docker-php-ext-install pdo_mysql mysqli pdo_pgsql
 
-# Application working directory
 WORKDIR /var/www/html
 
 COPY ./src .

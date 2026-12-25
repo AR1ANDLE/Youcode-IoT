@@ -64,7 +64,7 @@ textarea {
     gap: 24px;
     box-sizing: border-box;
     width: 100%;
-    min-height: 76px;
+    min-height: 100px;
     margin: 0;
     padding: 14px clamp(16px, 4vw, 56px);
     border: 0;
@@ -78,6 +78,14 @@ textarea {
     flex: 0 0 auto;
     margin: 0;
     padding: 0;
+}
+
+.brand-logo {
+    display: block;
+    width: clamp(168px, 17vw, 220px);
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
 }
 
 .dashboard-header .dashboard-nav-label {
@@ -103,8 +111,8 @@ textarea {
 }
 
 .dashboard-header .dashboard-nav-link.is-active {
-    background: #20211f;
-    color: #fff;
+    background: #ff5b00;
+    color: #111827;
 }
 
 .dashboard-header .dashboard-nav-icon {
@@ -112,7 +120,7 @@ textarea {
 }
 
 .dashboard-header .dashboard-nav-link.is-active .dashboard-nav-icon {
-    color: #fff;
+    color: #111827;
 }
 
 .dashboard-header .dashboard-sidebar-status {
@@ -172,7 +180,7 @@ textarea {
     height: 38px;
     place-items: center;
     border-radius: 12px;
-    background: #e96843;
+    background: #ff5b00;
     color: #fff;
     font-size: 13px;
     letter-spacing: -0.5px;
@@ -186,7 +194,7 @@ textarea {
 }
 
 .dashboard-brand-name span {
-    color: #e96843;
+    color: #ff5b00;
 }
 
 .dashboard-nav-label {
@@ -226,8 +234,8 @@ textarea {
 }
 
 .dashboard-nav-link.is-active {
-    background: #20211f;
-    color: #fff;
+    background: #ff5b00;
+    color: #111827;
 }
 
 .dashboard-nav-icon {
@@ -535,7 +543,7 @@ textarea {
 }
 
 .dashboard-view-link:hover {
-    color: #e96843;
+    color: #ff5b00;
 }
 
 .dashboard-device-grid {
@@ -1099,7 +1107,7 @@ textarea {
 .live-temperature-card-average,
 .live-current-reading-card {
     color: #fff;
-    border-color: #e96843;
+    border-color: #ff5b00;
     background: linear-gradient(140deg, #f17b51 0%, #e95f3b 100%);
     box-shadow: 0 12px 28px rgba(233, 104, 67, 0.18);
 }
@@ -1257,7 +1265,7 @@ textarea {
 }
 
 .live-dashboard-option-list li:hover {
-    border-color: #e96843;
+    border-color: #ff5b00;
     background: #fff7f3;
 }
 
